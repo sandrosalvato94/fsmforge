@@ -86,14 +86,49 @@ The working rules that follow from these decisions are stated in
 | D-032 | 2026-12-23 | Line endings are normalized with `* text=auto eol=lf` in `.gitattributes`: LF in the repository and in the working tree on every platform. |
 | D-033 | 2026-12-23 | `.gitignore` is minimal and hand-written: it lists only what the tools in use actually produce. |
 
+## Description of the machine
+
+| ID    | Date       | Decision |
+|-------|------------|----------|
+| D-036 | 2026-12-24 | A state machine is described in a Python file. The C generator reads only a neutral internal model, filled by the description, so that other formats can be added without changing it. |
+| D-037 | 2026-12-24 | A machine is a class derived from `StateMachine`; its states are `State` attributes and a transition is added with `state.to(target, when="condition")`. A state has the name of its attribute; the variable of a `for` loop in the class body does not create another state. |
+| D-038 | 2026-12-24 | Transitions are declared one by one, state by state: there are no global transitions and no groups of states. |
+| D-039 | 2026-12-24 | The user names the conditions, which can be shared by several transitions. The names of the `startup` and `routine` functions derive from the state. All the functions have the name of the machine as prefix. |
+| D-040 | 2026-12-24 | A transition without `when` is always taken. A state can have a transition to itself, which runs its `startup` again. |
+| D-041 | 2026-12-24 | Errors in the description stop the generation. The checks on the model report all the errors together; a state defined twice or a transition to a state outside the machine stops before them. An unreachable state is only a warning, because it is normal while the machine is incomplete. |
+
+## Behavior of the machine
+
+| ID    | Date       | Decision |
+|-------|------------|----------|
+| D-042 | 2026-12-24 | Each state has two optional functions: `startup`, run once when the state is entered, and `routine`, run at every cycle. |
+| D-043 | 2026-12-24 | In a cycle the conditions of the current state are evaluated first, then the `routine` of the resulting state is run. At most one transition is taken per cycle. |
+| D-044 | 2026-12-24 | The conditions of a state are evaluated in the order of the description and the first true one wins. The generated comments show the order of evaluation. |
+| D-045 | 2026-12-24 | The machine starts from a dummy state, `NONE`, added by the generator, whose only transition is always taken and leads to the initial state: the first `startup` runs through the normal mechanism, without an initialization function. |
+
+## Generated C code
+
+| ID    | Date       | Decision |
+|-------|------------|----------|
+| D-046 | 2026-12-24 | The functions written by the user (conditions, `startup`, `routine`) have no parameters. Each machine has a single instance and its current state is a `static` variable of the generated file. |
+| D-047 | 2026-12-24 | The generated `.h` and `.c` files are rewritten at every generation. The file with the user functions is created with empty bodies only if it does not exist and is never modified afterwards. |
+| D-048 | 2026-12-24 | The transition table is a matrix with the same number of transitions for every state. Unused entries hold `always_false` and lead to the state itself; unconditional transitions use `always_true`. |
+| D-049 | 2026-12-24 | The number of transitions per state is computed by the generator as the maximum over all the states and is a `#define` in the generated code. |
+| D-050 | 2026-12-24 | The generated code is C99. |
+
+## Command line
+
+| ID    | Date       | Decision |
+|-------|------------|----------|
+| D-051 | 2026-12-24 | The generator is run with a dedicated command, `fsmforge <description> --output <directory>`, written with `argparse`. |
+
 ## Deferred
 
 | Topic | Note |
 |-------|------|
 | Package release | Probably on PyPI; to be decided at the first release. |
 | Minimum coverage threshold | To be considered when there is enough code to choose a meaningful value. |
-| Configuration file | Content and format of the file from which the C code is generated: application design decision. |
 
 ## Open
 
-None at the moment.
+- Names of the generated files and of the public C functions
