@@ -1,0 +1,18 @@
+# Virtual environment
+.venv/
+
+# Bytecode
+__pycache__/
+*.py[cod]
+
+# Build and packaging
+build/
+dist/
+*.egg-info/
+
+# Test cache and coverage data
+.pytest_cache/
+.coverage
+
+# Linter cache
+.ruff_cache/
