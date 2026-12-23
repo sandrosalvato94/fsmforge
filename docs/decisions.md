@@ -21,6 +21,8 @@ The working rules that follow from these decisions are stated in
 |-------|------------|----------|
 | D-005 | 2026-12-23 | The project is named `fsmforge`. The same name is used for the repository, the distribution and the import package (`src/fsmforge/`). |
 | D-006 | 2026-12-23 | `README.md` is essential and in English: description, status, development setup and tests, links to `docs/`, license. It does not describe features that do not exist yet. |
+| D-034 | 2026-12-23 | The project description, used in `pyproject.toml` and on GitHub, is `C code generator for finite state machines`. |
+| D-035 | 2026-12-23 | The GitHub repository is public. |
 
 ## Git
 
@@ -94,5 +96,4 @@ The working rules that follow from these decisions are stated in
 
 ## Open
 
-- Project description
-- Visibility of the GitHub repository
+None at the moment.
