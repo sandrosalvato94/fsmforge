@@ -50,6 +50,8 @@ The working rules that follow from these decisions are stated in
 | D-015 | 2026-12-23 | Versions follow SemVer. The version is written by hand in `pyproject.toml` only; `__version__` reads it at runtime with `importlib.metadata`. |
 | D-016 | 2026-12-23 | Between releases `develop` declares the next version with a `.dev0` suffix, starting from `0.1.0.dev0`. The `release/*` branch removes the suffix; after the release `develop` moves to the following version with `.dev0`. |
 | D-017 | 2026-12-23 | `CHANGELOG.md` is generated from the commit messages with git-cliff, configured in `pyproject.toml`, in the `release/*` branch and reviewed before the commit. It lists only `feat`, `fix` and incompatible changes. |
+| D-079 | 2026-12-24 | A release is an annotated tag on `main` named `v` and the version (`v0.1.0`), on the merge commit of the `release/*` branch, which is then merged into `develop` too. Both merges use `--no-ff`. `main` always holds the last release: the README installs from there. |
+| D-080 | 2026-12-24 | The changelog of the first release lists only what fsmforge does: changes and fixes to parts that were never released are left out. |
 
 ## Python environment
 
@@ -158,7 +160,7 @@ The working rules that follow from these decisions are stated in
 
 | Topic | Note |
 |-------|------|
-| Package release | Probably on PyPI; to be decided at the first release. |
+| Package release | Probably on PyPI; 0.1.0 is released only on GitHub. |
 | Minimum coverage threshold | To be considered when there is enough code to choose a meaningful value. |
 
 ## Open
