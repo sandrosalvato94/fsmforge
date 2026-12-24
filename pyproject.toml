@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fsmforge"
+version = "0.1.0"
+description = "C code generator for finite state machines"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Alessandro Salvato" }]
+dependencies = ["flask>=3.1"]
+
+[project.scripts]
+fsmforge = "fsmforge.cli:main"
+
+[tool.setuptools.package-data]
+fsmforge = ["static/*", "templates/*"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.pytest.ini_options]
+addopts = "--cov --cov-report=term-missing"
+
+[tool.coverage.run]
+branch = true
+source_pkgs = ["fsmforge"]
+
+[tool.git-cliff.changelog]
+header = "# Changelog\n"
+body = """
+
+## {% if version %}{{ version | trim_start_matches(pat="v") }} - \
+{{ timestamp | date(format="%Y-%m-%d") }}{% else %}Unreleased{% endif %}
+{% for group, commits in commits | group_by(attribute="group") %}
+### {{ group }}
+
+{% for commit in commits -%}
+- {% if commit.breaking %}**Breaking:** {% endif %}{{ commit.message | upper_first }}
+{% endfor -%}
+{% endfor -%}
+"""
+trim = true
+
+[tool.git-cliff.git]
+conventional_commits = true
+filter_unconventional = true
+commit_parsers = [
+    { message = "^[a-z]+!:", group = "Changed" },
+    { message = "^feat:", group = "Added" },
+    { message = "^fix:", group = "Fixed" },
+    { message = ".*", skip = true },
+]
