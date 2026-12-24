@@ -36,7 +36,7 @@ class Motor(StateMachine):
 Generate the C code:
 
 ```powershell
-fsmforge motor.py --output src/motor
+fsmforge generate motor.py --output src/motor
 ```
 
 | File | Content |
