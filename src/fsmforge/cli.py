@@ -28,12 +28,7 @@ def main(arguments=None):
     """Run the command and return its exit status."""
     options = _parse_arguments(arguments)
     try:
-        models = _load_models(options.description)
-        for model in models:
-            for message in find_warnings(model):
-                print(f"warning: {model.name}: {message}", file=sys.stderr, flush=True)
-        for model in models:
-            _write_machine(model, options.output, options.user_output or options.output)
+        options.run(options)
     except CommandError as error:
         for message in error.messages:
             print(f"error: {message}", file=sys.stderr)
@@ -46,15 +41,23 @@ def main(arguments=None):
 
 def _parse_arguments(arguments):
     parser = argparse.ArgumentParser(
-        prog="fsmforge", description="Generate the C code of the state machines in a file."
+        prog="fsmforge", description="C code generator for finite state machines."
     )
-    parser.add_argument(
+    commands = parser.add_subparsers(title="commands", metavar="COMMAND", required=True)
+
+    generate = commands.add_parser(
+        "generate",
+        help="generate the C code of the state machines in a file",
+        description="Generate the C code of the state machines in a file.",
+    )
+    generate.set_defaults(run=_generate)
+    generate.add_argument(
         "description", type=Path, help="Python file that describes one or more state machines"
     )
-    parser.add_argument(
+    generate.add_argument(
         "--output", type=Path, required=True, metavar="DIR", help="directory of the generated files"
     )
-    parser.add_argument(
+    generate.add_argument(
         "--user-output",
         type=Path,
         metavar="DIR",
@@ -62,6 +65,15 @@ def _parse_arguments(arguments):
         "(default: the same as --output)",
     )
     return parser.parse_args(arguments)
+
+
+def _generate(options):
+    models = _load_models(options.description)
+    for model in models:
+        for message in find_warnings(model):
+            print(f"warning: {model.name}: {message}", file=sys.stderr, flush=True)
+    for model in models:
+        _write_machine(model, options.output, options.user_output or options.output)
 
 
 def _load_models(path):

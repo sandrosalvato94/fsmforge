@@ -30,7 +30,7 @@ def run(tmp_path, capsys, monkeypatch):
 
     def run_(text, *arguments):
         Path("motor.py").write_text(text, encoding="utf-8")
-        status = main(["motor.py", "--output", "out", *arguments])
+        status = main(["generate", "motor.py", "--output", "out", *arguments])
         captured = capsys.readouterr()
         return status, captured.out.splitlines(), captured.err.splitlines()
 
@@ -153,7 +153,7 @@ def test_errors(run, text, expected):
 
 
 def test_missing_description(capsys):
-    assert main(["missing.py", "--output", "out"]) == 1
+    assert main(["generate", "missing.py", "--output", "out"]) == 1
     assert capsys.readouterr().err == "error: missing.py: file not found\n"
 
 
@@ -165,17 +165,34 @@ def test_output_that_is_not_a_directory(run):
     assert errors[0].startswith("error: ")
 
 
-def test_output_is_required():
+@pytest.mark.parametrize(
+    ("arguments", "expected"),
+    [
+        ([], "the following arguments are required: COMMAND"),
+        (["generate", "motor.py"], "the following arguments are required: --output"),
+        # The syntax without the subcommand
+        (["motor.py", "--output", "out"], "invalid choice: 'motor.py'"),
+    ],
+)
+def test_wrong_arguments(capsys, arguments, expected):
     with pytest.raises(SystemExit) as exit_info:
-        main(["motor.py"])
+        main(arguments)
     assert exit_info.value.code == 2
+    assert expected in capsys.readouterr().err
+
+
+def test_help(capsys):
+    with pytest.raises(SystemExit) as exit_info:
+        main(["generate", "--help"])
+    assert exit_info.value.code == 0
+    assert "Generate the C code of the state machines in a file." in capsys.readouterr().out
 
 
 def test_command_and_module(monkeypatch, capsys):
     (command,) = entry_points(group="console_scripts", name="fsmforge")
     assert command.load() is main
 
-    monkeypatch.setattr(sys, "argv", ["fsmforge", "missing.py", "--output", "out"])
+    monkeypatch.setattr(sys, "argv", ["fsmforge", "generate", "missing.py", "--output", "out"])
     with pytest.raises(SystemExit) as exit_info:
         runpy.run_module("fsmforge", run_name="__main__")
     assert exit_info.value.code == 1
