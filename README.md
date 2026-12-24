@@ -4,8 +4,54 @@ C code generator for finite state machines.
 
 ## Status
 
-Early development: the project structure is in place, the generator is not
-implemented yet.
+Early development: the generator works, but the format of the description and the
+generated code can still change.
+
+## Usage
+
+Describe the state machine in a Python file, for example `motor.py`:
+
+```python
+from fsmforge import State, StateMachine
+
+
+class Motor(StateMachine):
+    idle = State(initial=True, startup=True)
+    running = State(startup=True, routine=True)
+    fault = State(startup=True)
+
+    idle.to(fault, when="is_overcurrent")
+    idle.to(running, when="is_start_requested")
+    running.to(fault, when="is_overcurrent")
+    running.to(idle, when="is_stop_requested")
+    fault.to(idle, when="is_reset_requested")
+```
+
+- `startup` runs once when the state is entered, `routine` at every cycle.
+- `when` is the name of a condition, a C function that returns `bool`. Without it the
+  transition is always taken.
+- The transitions of a state are evaluated in order: the first true one is taken, at most
+  one per cycle.
+
+Generate the C code:
+
+```powershell
+fsmforge motor.py --output src/motor
+```
+
+| File | Content |
+|------|---------|
+| `motor_fsm.h`, `motor_fsm.c` | The state machine. Rewritten when the description changes: do not edit them. |
+| `motor_fsm_user.c` | Your functions, such as `motor_is_overcurrent()` and `motor_running_routine()`. Created empty the first time and never modified afterwards. |
+
+With `--user-output` the file with your functions goes to another directory. When the
+machine changes, the command lists the functions that are missing from it.
+
+In the firmware, call `motor_fsm_run()` at every cycle; `motor_fsm_get_state()` returns
+the current state. Hardware used by the first `startup` must be configured before the
+first call.
+
+The description is executed as Python code: run only files that you trust.
 
 ## Development setup
 
