@@ -219,6 +219,20 @@ def test_click_right_after_writing_a_name_is_not_lost(open_page):
     assert names(save(page)) == ["idle", "running", "fault"]
 
 
+def test_page_is_up_to_date_as_soon_as_the_click_ends(open_page):
+    page = open_page()
+    # In the page itself: from here some time would pass between the click and the count
+    rows = page.evaluate("""() => {
+      const button = document.querySelector("#add-transition");
+      for (const type of ["pointerdown", "pointerup"]) {
+        button.dispatchEvent(new PointerEvent(type, { bubbles: true }));
+      }
+      button.click();
+      return document.querySelectorAll(".transition").length;
+    }""")
+    assert rows == 3
+
+
 def test_remove_a_state(open_page):
     page = open_page()
     select(page, "fault")
