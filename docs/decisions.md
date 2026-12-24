@@ -23,6 +23,7 @@ The working rules that follow from these decisions are stated in
 | D-006 | 2026-12-23 | `README.md` is essential and in English: description, status, development setup and tests, links to `docs/`, license. It does not describe features that do not exist yet. |
 | D-034 | 2026-12-23 | The project description, used in `pyproject.toml` and on GitHub, is `C code generator for finite state machines`. |
 | D-035 | 2026-12-23 | The GitHub repository is public. |
+| D-078 | 2026-12-24 | Replaces D-006: `README.md` presents the project to those who find it on GitHub. It opens with what fsmforge does, a picture of the graphical interface, the reasons to use it and a quick start; behavior, formats and development follow. It is in English and does not describe features that do not exist yet. The pictures are in `docs/images/`, for the light and the dark theme. |
 
 ## Git
 
