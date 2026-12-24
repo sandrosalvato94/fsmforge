@@ -10,6 +10,10 @@ RESERVED_STATE = "none"
 # Conditions written by the generator
 RESERVED_CONDITIONS = ("always_true", "always_false")
 
+# With the prefix of the machine, they would be the public functions <machine>_fsm_run()
+# and <machine>_fsm_get_state()
+PUBLIC_FUNCTIONS = ("fsm_run", "fsm_get_state")
+
 
 def find_errors(machine):
     """Return the problems that prevent the generation, as a list of messages."""
@@ -95,6 +99,8 @@ def _transition_errors(state, names, functions):
                 f"condition '{condition}': name reserved for the generator; "
                 "for a transition that is always taken, omit the condition"
             )
+        elif condition in PUBLIC_FUNCTIONS:
+            yield f"condition '{condition}': same C name as a function of the generator"
         elif not C_NAME.fullmatch(condition):
             yield f"condition '{condition}': not a valid C name"
         elif condition in functions:
