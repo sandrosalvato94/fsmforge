@@ -17,10 +17,10 @@ IMPORT = "from fsmforge import State, StateMachine\n"
 MOTOR = f"""{IMPORT}
 class Motor(StateMachine):
     idle = State(initial=True)
-    running = State(routine=True)
+    running = State()
     idle.to(running, when="is_start_requested")
 """
-SERVICE = """    service = State(startup=True)
+SERVICE = """    service = State()
     running.to(service, when="is_service_requested")
 """
 
@@ -79,6 +79,7 @@ def test_user_file_is_kept_and_missing_functions_are_listed(run):
         "motor_fsm_user.c: kept, functions to add:",
         "    bool motor_is_service_requested(void)",
         "    void motor_service_startup(void)",
+        "    void motor_service_routine(void)",
     ]
     assert user_file.read_bytes() == content
 
@@ -197,7 +198,7 @@ def test_json_example_is_written_as_the_program_does():
         (
             b'{"format": 1, "name": "motor", "states": [{}]}',
             ["motor.json: machine: missing field 'initial'"]
-            + ["motor.json: states[0]: missing field "] * 4,
+            + ["motor.json: states[0]: missing field "] * 2,
         ),
         # Errors in the machine: the same checks of the Python descriptions
         (
@@ -209,8 +210,6 @@ def test_json_example_is_written_as_the_program_does():
                     "states": [
                         {
                             "name": "idle",
-                            "startup": False,
-                            "routine": False,
                             "transitions": [{"target": "running"}],
                         }
                     ],

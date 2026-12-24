@@ -25,8 +25,10 @@ bool motor_is_stop_requested(void);
 bool motor_is_reset_requested(void);
 
 void motor_idle_startup(void);
+void motor_idle_routine(void);
 void motor_running_startup(void);
 void motor_running_routine(void);
 void motor_fault_startup(void);
+void motor_fault_routine(void);
 
 #endif /* MOTOR_FSM_H */

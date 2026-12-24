@@ -16,9 +16,9 @@ from fsmforge import State, StateMachine
 
 
 class Motor(StateMachine):
-    idle = State(initial=True, startup=True)
-    running = State(startup=True, routine=True)
-    fault = State(startup=True)
+    idle = State(initial=True)
+    running = State()
+    fault = State()
 
     idle.to(fault, when="is_overcurrent")
     idle.to(running, when="is_start_requested")
@@ -27,7 +27,8 @@ class Motor(StateMachine):
     fault.to(idle, when="is_reset_requested")
 ```
 
-- `startup` runs once when the state is entered, `routine` at every cycle.
+- Every state has two C functions, which can be left empty: `startup` runs once when the
+  state is entered, `routine` at every cycle.
 - `when` is the name of a condition, a C function that returns `bool`. Without it the
   transition is always taken.
 - The transitions of a state are evaluated in order: the first true one is taken, at most
@@ -43,8 +44,6 @@ As an alternative, describe a single machine in a JSON file, `motor.json`:
   "states": [
     {
       "name": "idle",
-      "startup": true,
-      "routine": false,
       "transitions": [
         { "target": "fault", "when": "is_overcurrent" },
         { "target": "running", "when": "is_start_requested" }
@@ -52,8 +51,6 @@ As an alternative, describe a single machine in a JSON file, `motor.json`:
     },
     {
       "name": "running",
-      "startup": true,
-      "routine": true,
       "transitions": [
         { "target": "fault", "when": "is_overcurrent" },
         { "target": "idle", "when": "is_stop_requested" }
@@ -61,8 +58,6 @@ As an alternative, describe a single machine in a JSON file, `motor.json`:
     },
     {
       "name": "fault",
-      "startup": true,
-      "routine": false,
       "transitions": [
         { "target": "idle", "when": "is_reset_requested" }
       ]

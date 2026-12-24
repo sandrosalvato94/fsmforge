@@ -37,7 +37,7 @@ static bool always_false(void)
 """
 
 DO_NOTHING = """\
-/* Replaces the startup and routine functions that a state does not have. */
+/* Startup and routine of the dummy state: it has no user functions. */
 static void do_nothing(void)
 {
 }
@@ -82,8 +82,7 @@ def generate_header(machine):
         f"/* Run one cycle of the state machine. */\nvoid {prefix}_run(void);\n",
         f"/* Return the current state. */\n{prefix}_state_t {prefix}_get_state(void);\n",
     ]
-    if conditions or functions:
-        blocks.append(f"/* Functions to be written in {prefix}_user.c */\n")
+    blocks.append(f"/* Functions to be written in {prefix}_user.c */\n")
     blocks += ["".join(group) for group in (conditions, functions) if group]
     blocks.append(f"#endif /* {macro}_H */\n")
     return "\n".join(blocks)
@@ -136,8 +135,7 @@ def generate_user_source(machine):
     ]
     if conditions:
         blocks += ["/* Conditions */\n", *conditions]
-    if functions:
-        blocks += ["/* State functions */\n", *functions]
+    blocks += ["/* State functions */\n", *functions]
     return "\n".join(blocks)
 
 
@@ -169,19 +167,20 @@ def _conditions(machine):
 
 
 def _state_functions(machine):
-    names = []
-    for state in machine.states:
-        if state.startup:
-            names.append(f"{machine.name}_{state.name}_startup")
-        if state.routine:
-            names.append(f"{machine.name}_{state.name}_routine")
-    return names
+    return [
+        f"{machine.name}_{state.name}_{kind}"
+        for state in machine.states
+        for kind in ("startup", "routine")
+    ]
 
 
 def _descriptor(machine, state, size):
     constant = _state_constant(machine, state.name)
-    startup = f"{machine.name}_{state.name}_startup" if state.startup else "do_nothing"
-    routine = f"{machine.name}_{state.name}_routine" if state.routine else "do_nothing"
+    if state.name == RESERVED_STATE:
+        startup = routine = "do_nothing"
+    else:
+        startup = f"{machine.name}_{state.name}_startup"
+        routine = f"{machine.name}_{state.name}_routine"
     entries = [
         (
             _state_constant(machine, transition.target),

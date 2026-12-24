@@ -12,7 +12,7 @@ from fsmforge.model import MachineModel, StateModel, TransitionModel
 def description(**changes):
     """A correct description with a state and a transition, except for the changes."""
     transition = {"target": "idle", "when": "is_reset_requested"}
-    state = {"name": "idle", "startup": False, "routine": True, "transitions": [transition]}
+    state = {"name": "idle", "transitions": [transition]}
     return {"format": 1, "name": "motor", "initial": "idle", "states": [state], **changes}
 
 
@@ -77,7 +77,7 @@ def test_repeated_state_is_reported_by_the_checks():
         (description(states={}), "machine: field 'states' must be a list"),
         (description(states=["idle"]), "states[0]: it must be an object"),
         (description(author="me"), "machine: unknown field 'author'"),
-        (state(startup=1), "states[0]: field 'startup' must be true or false"),
+        (state(startup=True), "states[0]: unknown field 'startup'"),
         (state(transitions=None), "states[0]: field 'transitions' must be a list"),
         (state(transitions=["idle"]), "states[0].transitions[0]: it must be an object"),
         (state(transitions=[{}]), "states[0].transitions[0]: missing field 'target'"),
@@ -98,7 +98,7 @@ def test_missing_field_of_the_machine(name):
     assert errors(data) == [f"machine: missing field '{name}'"]
 
 
-@pytest.mark.parametrize("name", ["name", "startup", "routine", "transitions"])
+@pytest.mark.parametrize("name", ["name", "transitions"])
 def test_missing_field_of_a_state(name):
     data = description()
     del data["states"][0][name]
@@ -109,8 +109,6 @@ def test_all_the_errors_are_reported_together():
     data = description(name=1, states=[{"name": "idle", "transitions": [{"when": 2}]}])
     assert errors(data) == [
         "machine: field 'name' must be a string",
-        "states[0]: missing field 'startup'",
-        "states[0]: missing field 'routine'",
         "states[0].transitions[0]: missing field 'target'",
         "states[0].transitions[0]: field 'when' must be a string",
     ]

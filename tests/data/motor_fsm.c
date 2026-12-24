@@ -29,7 +29,7 @@ static bool always_false(void)
     return false;
 }
 
-/* Replaces the startup and routine functions that a state does not have. */
+/* Startup and routine of the dummy state: it has no user functions. */
 static void do_nothing(void)
 {
 }
@@ -48,7 +48,7 @@ static const state_descriptor_t states[MOTOR_FSM_NUM_STATES] = {
     [MOTOR_FSM_STATE_IDLE] = {
         .state = MOTOR_FSM_STATE_IDLE,
         .startup = motor_idle_startup,
-        .routine = do_nothing,
+        .routine = motor_idle_routine,
         .transitions = {
             { MOTOR_FSM_STATE_FAULT, motor_is_overcurrent },
             { MOTOR_FSM_STATE_RUNNING, motor_is_start_requested },
@@ -66,7 +66,7 @@ static const state_descriptor_t states[MOTOR_FSM_NUM_STATES] = {
     [MOTOR_FSM_STATE_FAULT] = {
         .state = MOTOR_FSM_STATE_FAULT,
         .startup = motor_fault_startup,
-        .routine = do_nothing,
+        .routine = motor_fault_routine,
         .transitions = {
             { MOTOR_FSM_STATE_IDLE, motor_is_reset_requested },
             { MOTOR_FSM_STATE_FAULT, always_false },
