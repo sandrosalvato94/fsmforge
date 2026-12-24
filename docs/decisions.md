@@ -99,6 +99,7 @@ The working rules that follow from these decisions are stated in
 | D-063 | 2026-12-24 | A machine can also be described in a JSON file, the format that the graphical interface will save; Python remains the format for those who write by hand. `fsmforge generate` reads files with the `.json` extension as JSON and all the others as Python. |
 | D-064 | 2026-12-24 | A JSON file holds one machine, with the fields `format` (version of the format, `1`), `name`, `initial` and `states`. The order of the transitions is their priority; a transition without `when` is always taken. |
 | D-065 | 2026-12-24 | In a JSON file an unknown, missing or repeated field and a value of the wrong type are errors. Only `when` can be omitted; `initial` is `null` in a machine that has no initial state yet. |
+| D-066 | 2026-12-24 | Every state always has its `startup` and `routine` functions, which can be left empty: the descriptions, Python and JSON, no longer have the options to choose them. Replaces D-042, whose meaning of the two functions remains valid, and D-055: `do_nothing` is used only by the dummy state `NONE`. |
 
 ## Behavior of the machine
 
