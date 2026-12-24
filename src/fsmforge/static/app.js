@@ -118,15 +118,23 @@ function whenReleased(action) {
   else action();
 }
 
-window.addEventListener("pointerdown", () => { pointerIsDown = true; }, true);
+let releaseTimer;
+
+function release() {
+  clearTimeout(releaseTimer);
+  pointerIsDown = false;
+  for (const action of waiting.splice(0)) action();
+}
+
+window.addEventListener("pointerdown", () => {
+  clearTimeout(releaseTimer);
+  pointerIsDown = true;
+}, true);
+// The click event follows the release of the button, but not always: the timer is for a
+// release without a click
+window.addEventListener("click", release);
 for (const type of ["pointerup", "pointercancel"]) {
-  window.addEventListener(type, () => {
-    // After the click event, which follows the release
-    setTimeout(() => {
-      pointerIsDown = false;
-      for (const action of waiting.splice(0)) action();
-    });
-  }, true);
+  window.addEventListener(type, () => { releaseTimer = setTimeout(release); }, true);
 }
 
 /* Draw again the parts that depend on the machine, then call "after". */
