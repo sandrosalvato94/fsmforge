@@ -34,7 +34,7 @@ longer match, a row out of order, an entry action that runs twice. With fsmforge
 Requires Python 3.11 or later. fsmforge is not on PyPI yet: install it from GitHub.
 
 ```shell
-python -m pip install git+https://github.com/sandrosalvato94/fsmforge.git
+python -m pip install git+https://github.com/sandrosalvato94/fsmforge.git@main
 ```
 
 **1. Draw the machine** in the browser and save it:
@@ -229,8 +229,9 @@ With `--user-output` the file with your functions goes to another directory.
 
 ## Status
 
-Early development: everything described here works, but the format of the description and the
-generated code can still change before the first release.
+Early development: everything described here works, but until version 1.0 the format of the
+description and the generated code can still change. The [changelog](CHANGELOG.md) lists the
+incompatible changes.
 
 If you try it on a real machine, [open an issue](https://github.com/sandrosalvato94/fsmforge/issues)
 and tell what was missing.
