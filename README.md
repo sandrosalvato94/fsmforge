@@ -33,7 +33,47 @@ class Motor(StateMachine):
 - The transitions of a state are evaluated in order: the first true one is taken, at most
   one per cycle.
 
-Generate the C code:
+As an alternative, describe a single machine in a JSON file, `motor.json`:
+
+```json
+{
+  "format": 1,
+  "name": "motor",
+  "initial": "idle",
+  "states": [
+    {
+      "name": "idle",
+      "startup": true,
+      "routine": false,
+      "transitions": [
+        { "target": "fault", "when": "is_overcurrent" },
+        { "target": "running", "when": "is_start_requested" }
+      ]
+    },
+    {
+      "name": "running",
+      "startup": true,
+      "routine": true,
+      "transitions": [
+        { "target": "fault", "when": "is_overcurrent" },
+        { "target": "idle", "when": "is_stop_requested" }
+      ]
+    },
+    {
+      "name": "fault",
+      "startup": true,
+      "routine": false,
+      "transitions": [
+        { "target": "idle", "when": "is_reset_requested" }
+      ]
+    }
+  ]
+}
+```
+
+Only `when` can be omitted. `initial` is `null` until the initial state is chosen.
+
+Generate the C code from either file:
 
 ```powershell
 fsmforge generate motor.py --output src/motor
@@ -51,7 +91,8 @@ In the firmware, call `motor_fsm_run()` at every cycle; `motor_fsm_get_state()` 
 the current state. Hardware used by the first `startup` must be configured before the
 first call.
 
-The description is executed as Python code: run only files that you trust.
+A Python description is executed as code: run only files that you trust. A JSON one is only
+read.
 
 ## Development setup
 

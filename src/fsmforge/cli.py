@@ -1,6 +1,7 @@
 """Command line: reads the description of the machines and writes the C files."""
 
 import argparse
+import json
 import re
 import runpy
 import sys
@@ -10,6 +11,7 @@ from pathlib import Path
 from fsmforge.cgen import generate_header, generate_source, generate_user_source, user_functions
 from fsmforge.checks import find_errors, find_warnings
 from fsmforge.description import DescriptionError, StateMachine, build_model
+from fsmforge.jsonfile import parse_machine
 
 # Name given to the description while it runs: it tells the machines defined there from
 # the imported ones
@@ -52,7 +54,10 @@ def _parse_arguments(arguments):
     )
     generate.set_defaults(run=_generate)
     generate.add_argument(
-        "description", type=Path, help="Python file that describes one or more state machines"
+        "description",
+        type=Path,
+        help="Python file that describes one or more state machines, or JSON file (.json) that "
+        "describes one",
     )
     generate.add_argument(
         "--output", type=Path, required=True, metavar="DIR", help="directory of the generated files"
@@ -78,6 +83,34 @@ def _generate(options):
 
 def _load_models(path):
     """Return the models of all the machines in a file, if none of them has errors."""
+    if not path.is_file():
+        raise CommandError(f"{path}: file not found")
+    if path.suffix.lower() == ".json":
+        models, errors = [_read_json(path)], []
+    else:
+        models, errors = _build_models(path)
+    for model in models:
+        errors += [f"{model.name}: {message}" for message in find_errors(model)]
+    if errors:
+        raise CommandError(*errors)
+    return models
+
+
+def _read_json(path):
+    """Return the model of the machine in a JSON file."""
+    try:
+        # Some Windows editors add a byte order mark: "utf-8-sig" ignores it
+        return parse_machine(path.read_text(encoding="utf-8-sig"))
+    except json.JSONDecodeError as error:
+        raise CommandError(f"{path}, line {error.lineno}: {error.msg}") from error
+    except UnicodeDecodeError as error:
+        raise CommandError(f"{path}: not a UTF-8 file") from error
+    except DescriptionError as error:
+        raise CommandError(*(f"{path}: {line}" for line in str(error).splitlines())) from error
+
+
+def _build_models(path):
+    """Return the models of the machines in a Python file and the errors found."""
     machines = _run_description(path)
     if not machines:
         raise CommandError(f"{path}: no state machine found")
@@ -92,18 +125,12 @@ def _load_models(path):
             continue
         if model.name in [other.name for other in models]:
             errors.append(f"{model.name}: more than one machine with this C name")
-        errors += [f"{model.name}: {message}" for message in find_errors(model)]
         models.append(model)
-    if errors:
-        raise CommandError(*errors)
-    return models
+    return models, errors
 
 
 def _run_description(path):
     """Run a description and return the machines it defines, in order."""
-    if not path.is_file():
-        raise CommandError(f"{path}: file not found")
-
     # As when Python runs a file: it can import the modules next to it
     sys.path.insert(0, str(path.resolve().parent))
     try:
