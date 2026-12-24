@@ -35,6 +35,11 @@ void motor_idle_startup(void)
     /* TODO */
 }
 
+void motor_idle_routine(void)
+{
+    /* TODO */
+}
+
 void motor_running_startup(void)
 {
     /* TODO */
@@ -46,6 +51,11 @@ void motor_running_routine(void)
 }
 
 void motor_fault_startup(void)
+{
+    /* TODO */
+}
+
+void motor_fault_routine(void)
 {
     /* TODO */
 }

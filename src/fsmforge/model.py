@@ -21,8 +21,6 @@ class StateModel:
 
     name: str
     initial: bool = False
-    startup: bool = False
-    routine: bool = False
     transitions: tuple[TransitionModel, ...] = ()
 
 

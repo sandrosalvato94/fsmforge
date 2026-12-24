@@ -8,7 +8,7 @@ from fsmforge.model import MachineModel, StateModel, TransitionModel
 def test_model_of_a_complete_machine():
     class Motor(StateMachine):
         idle = State(initial=True)
-        running = State(startup=True, routine=True)
+        running = State()
 
         idle.to(running, when="is_start_requested")
         running.to(idle, when="is_stop_requested")
@@ -23,8 +23,6 @@ def test_model_of_a_complete_machine():
             ),
             StateModel(
                 name="running",
-                startup=True,
-                routine=True,
                 transitions=(TransitionModel("idle", "is_stop_requested"),),
             ),
         ),

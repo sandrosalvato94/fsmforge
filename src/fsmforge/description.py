@@ -2,7 +2,7 @@
 
 class Motor(StateMachine):
     idle = State(initial=True)
-    running = State(startup=True, routine=True)
+    running = State()
 
     idle.to(running, when="is_start_requested")
     running.to(idle, when="is_stop_requested")
@@ -20,10 +20,8 @@ class DescriptionError(Exception):
 class State:
     """A state of the machine. Its name is the attribute it is assigned to."""
 
-    def __init__(self, *, initial=False, startup=False, routine=False):
+    def __init__(self, *, initial=False):
         self.initial = initial
-        self.startup = startup
-        self.routine = routine
         self.name = None
         self.owner = None
         self.transitions = []
@@ -99,8 +97,6 @@ def build_model(machine):
             StateModel(
                 name=state.name,
                 initial=state.initial,
-                startup=state.startup,
-                routine=state.routine,
                 transitions=tuple(
                     TransitionModel(target=target.name, condition=when)
                     for target, when in state.transitions

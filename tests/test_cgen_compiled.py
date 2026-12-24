@@ -61,8 +61,8 @@ def harness(model):
     """A main program with the user functions, which print their own name."""
     prefix = f"{model.name}_fsm"
     conditions = {t.condition for s in model.states for t in s.transitions if t.condition}
-    functions = [f"{s.name}_startup" for s in model.states if s.startup]
-    functions += [f"{s.name}_routine" for s in model.states if s.routine]
+    functions = [f"{s.name}_startup" for s in model.states]
+    functions += [f"{s.name}_routine" for s in model.states]
     text = HARNESS_START.format(prefix=prefix)
     if not conditions:
         text = text[: text.index("static const char")] + 'static const char *inputs = "";\n'
@@ -126,8 +126,8 @@ needs_execution = pytest.mark.skipif(not RUN, reason="executed in CI or with FSM
 @needs_execution
 def test_behavior_of_the_complete_example(run_machine):
     cycles = [
-        ("", ["idle_startup"], "idle"),
-        ("", ["is_overcurrent", "is_start_requested"], "idle"),
+        ("", ["idle_startup", "idle_routine"], "idle"),
+        ("", ["is_overcurrent", "is_start_requested", "idle_routine"], "idle"),
         (
             "is_start_requested",
             ["is_overcurrent", "is_start_requested", "running_startup", "running_routine"],
@@ -135,9 +135,13 @@ def test_behavior_of_the_complete_example(run_machine):
         ),
         ("", ["is_overcurrent", "is_stop_requested", "running_routine"], "running"),
         # Both conditions are true: the first one wins and the second is not evaluated
-        ("is_stop_requested,is_overcurrent", ["is_overcurrent", "fault_startup"], "fault"),
-        ("is_overcurrent", ["is_reset_requested"], "fault"),
-        ("is_reset_requested", ["is_reset_requested", "idle_startup"], "idle"),
+        (
+            "is_stop_requested,is_overcurrent",
+            ["is_overcurrent", "fault_startup", "fault_routine"],
+            "fault",
+        ),
+        ("is_overcurrent", ["is_reset_requested", "fault_routine"], "fault"),
+        ("is_reset_requested", ["is_reset_requested", "idle_startup", "idle_routine"], "idle"),
     ]
     assert run_machine(MOTOR, *(inputs for inputs, _, _ in cycles)) == [
         ([], "none"),
@@ -150,7 +154,7 @@ def test_one_transition_per_cycle_and_transition_to_the_same_state(run_machine):
     assert run_machine(CHAIN, "", "", "", "", "is_restart_requested") == [
         ([], "none"),
         (["first_startup", "first_routine"], "first"),
-        (["second_routine"], "second"),
+        (["second_startup", "second_routine"], "second"),
         (["third_startup", "third_routine"], "third"),
         (["is_restart_requested", "third_routine"], "third"),
         (["is_restart_requested", "third_startup", "third_routine"], "third"),
@@ -159,4 +163,8 @@ def test_one_transition_per_cycle_and_transition_to_the_same_state(run_machine):
 
 @needs_execution
 def test_smallest_machine(run_machine):
-    assert run_machine(ALONE, "", "") == [([], "none"), ([], "only"), ([], "only")]
+    assert run_machine(ALONE, "", "") == [
+        ([], "none"),
+        (["only_startup", "only_routine"], "only"),
+        (["only_routine"], "only"),
+    ]

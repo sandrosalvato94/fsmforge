@@ -13,14 +13,13 @@ FORMAT = 1
 
 TYPE_NAMES = {
     str: "a string",
-    bool: "true or false",
     int: "an integer",
     list: "a list",
     (str, type(None)): "a string or null",
 }
 
 MACHINE_FIELDS = {"format": int, "name": str, "initial": (str, type(None)), "states": list}
-STATE_FIELDS = {"name": str, "startup": bool, "routine": bool, "transitions": list}
+STATE_FIELDS = {"name": str, "transitions": list}
 TRANSITION_FIELDS = {"target": str}
 TRANSITION_OPTIONAL_FIELDS = {"when": str}
 
@@ -62,8 +61,6 @@ def parse_machine(text):
                 # If the name is repeated only the first state counts: the repetition is
                 # reported by the checks on the model
                 initial=initial is not None and i == names.index(initial),
-                startup=state["startup"],
-                routine=state["routine"],
                 transitions=tuple(
                     TransitionModel(transition["target"], transition.get("when"))
                     for transition in state["transitions"]
@@ -94,12 +91,7 @@ def format_machine(machine):
 def _format_state(state):
     transitions = _list([_format_transition(item) for item in state.transitions], indent=6)
     return (
-        "{\n"
-        f'      "name": {json.dumps(state.name)},\n'
-        f'      "startup": {json.dumps(state.startup)},\n'
-        f'      "routine": {json.dumps(state.routine)},\n'
-        f'      "transitions": {transitions}\n'
-        "    }"
+        f'{{\n      "name": {json.dumps(state.name)},\n      "transitions": {transitions}\n    }}'
     )
 
 

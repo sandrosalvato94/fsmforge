@@ -12,7 +12,7 @@ def idle_with(*transitions):
     """A machine whose initial state has the given transitions."""
     return machine(
         StateModel("idle", initial=True, transitions=transitions),
-        StateModel("running", startup=True, routine=True),
+        StateModel("running"),
     )
 
 

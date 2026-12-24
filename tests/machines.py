@@ -7,9 +7,9 @@ from fsmforge.description import build_model
 class Motor(StateMachine):
     """The complete example: the files expected for it are in tests/data."""
 
-    idle = State(initial=True, startup=True)
-    running = State(startup=True, routine=True)
-    fault = State(startup=True)
+    idle = State(initial=True)
+    running = State()
+    fault = State()
 
     idle.to(fault, when="is_overcurrent")
     idle.to(running, when="is_start_requested")
@@ -21,9 +21,9 @@ class Motor(StateMachine):
 class Chain(StateMachine):
     """Transitions always taken, a transition to the same state, no unused entries."""
 
-    first = State(initial=True, startup=True, routine=True)
-    second = State(routine=True)
-    third = State(startup=True, routine=True)
+    first = State(initial=True)
+    second = State()
+    third = State()
 
     first.to(second)
     second.to(third)
@@ -31,7 +31,7 @@ class Chain(StateMachine):
 
 
 class Alone(StateMachine):
-    """The smallest machine: no transitions and no user functions."""
+    """The smallest machine: no transitions and no conditions."""
 
     only = State(initial=True)
 

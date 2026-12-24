@@ -75,8 +75,7 @@ def _state_name_errors(machine):
 
 
 def _state_functions(machine):
-    functions = {f"{state.name}_startup" for state in machine.states if state.startup}
-    return functions | {f"{state.name}_routine" for state in machine.states if state.routine}
+    return {f"{state.name}_{kind}" for state in machine.states for kind in ("startup", "routine")}
 
 
 def _transition_errors(state, names, functions):
