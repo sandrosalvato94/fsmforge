@@ -131,6 +131,7 @@ The working rules that follow from these decisions are stated in
 | D-059 | 2026-12-24 | A generated file whose content does not change is not rewritten, so that it keeps its date and is not compiled again. Generated files always have LF line endings. |
 | D-060 | 2026-12-24 | If the file with the user functions exists, the command lists the functions whose name does not appear in it. It is only a help: the linker reports the functions that are really missing. |
 | D-061 | 2026-12-24 | `python -m fsmforge` is equivalent to the `fsmforge` command. |
+| D-062 | 2026-12-24 | Replaces D-051: the command has subcommands, because it will no longer have a single purpose. The generator is run with `fsmforge generate <description> --output <directory>`, still written with `argparse`. |
 
 ## Deferred
 
