@@ -137,6 +137,22 @@ The working rules that follow from these decisions are stated in
 | D-061 | 2026-12-24 | `python -m fsmforge` is equivalent to the `fsmforge` command. |
 | D-062 | 2026-12-24 | Replaces D-051: the command has subcommands, because it will no longer have a single purpose. The generator is run with `fsmforge generate <description> --output <directory>`, still written with `argparse`. |
 
+## Graphical interface
+
+| ID    | Date       | Decision |
+|-------|------------|----------|
+| D-067 | 2026-12-24 | `fsmforge gui [file.json]` opens a page in the browser that edits one JSON file, without drag and drop. A file that does not exist is created at the first save. `--no-browser` only prints the address. |
+| D-068 | 2026-12-24 | The page is served by Flask, the first dependency of the package, always installed; the JavaScript has no framework and no build step. The checks on the machine remain in Python. |
+| D-069 | 2026-12-24 | The server listens only on `127.0.0.1`, on a free port. It refuses unknown host names and, for the requests that check or save, other origins and a missing or wrong token, which is random and changes at every start. |
+| D-070 | 2026-12-24 | The page only edits and saves the description: the C code is generated with `fsmforge generate`, whose command is shown ready to be copied. |
+| D-071 | 2026-12-24 | Saving is explicit and always possible, even if the machine has errors. Only a state without a name or with the name of another state is refused, because the transitions refer to the states by name. |
+| D-072 | 2026-12-24 | A file changed by another program after the page read it is overwritten only after a confirmation. |
+| D-073 | 2026-12-24 | Removing a state also removes the transitions from and to it, after a confirmation that lists them. |
+| D-074 | 2026-12-24 | Renaming a state or the machine shows the C names to be changed by hand, because the file with the user functions is never modified. |
+| D-075 | 2026-12-24 | The machine is drawn as a metro map, updated at every change: the states are the stops of an oval, each one with its own color, and the transitions are lines with the color of the state they leave. |
+| D-076 | 2026-12-24 | The page is tested with Playwright, a development dependency, in the installed Microsoft Edge. Without Edge these tests are skipped, except in CI. |
+| D-077 | 2026-12-24 | The whole project is only in English, including the graphical interface. |
+
 ## Deferred
 
 | Topic | Note |

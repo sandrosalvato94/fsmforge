@@ -88,7 +88,8 @@ in [decisions.md](decisions.md).
 - The package is installed with `pip install .`, never in editable mode.
 - Run the tests with `.venv\Scripts\python scripts\run_tests.py`: it deletes `build/`,
   reinstalls the package and runs pytest. Any argument is passed on to pytest.
-- Tests use pytest, a development-only dependency.
+- Tests use pytest, a development-only dependency. The page of the graphical interface is
+  tested with Playwright in the installed Microsoft Edge: do not download other browsers.
 - Development dependencies are listed in `requirements-dev.txt`, pinned to exact
   versions.
 - The virtual environment lives in `.venv`.
@@ -117,5 +118,6 @@ in [decisions.md](decisions.md).
 
 ## Files
 
-- Documentation and commit messages are written in English.
+- The whole project is in English: code, messages, graphical interface, documentation and
+  commits.
 - Text files use LF line endings, enforced by `.gitattributes`.
