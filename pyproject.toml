@@ -12,6 +12,9 @@ license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Alessandro Salvato" }]
 
+[project.scripts]
+fsmforge = "fsmforge.cli:main"
+
 [tool.ruff]
 line-length = 100
 

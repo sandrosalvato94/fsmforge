@@ -126,6 +126,11 @@ The working rules that follow from these decisions are stated in
 | ID    | Date       | Decision |
 |-------|------------|----------|
 | D-051 | 2026-12-24 | The generator is run with a dedicated command, `fsmforge <description> --output <directory>`, written with `argparse`. |
+| D-057 | 2026-12-24 | `--output` receives all the files. The optional `--user-output` moves the file with the user functions to another directory. Missing directories are created. |
+| D-058 | 2026-12-24 | All the machines defined in the description are generated; the imported ones are not. If any of them has an error, no file is written and the exit status is not zero. |
+| D-059 | 2026-12-24 | A generated file whose content does not change is not rewritten, so that it keeps its date and is not compiled again. Generated files always have LF line endings. |
+| D-060 | 2026-12-24 | If the file with the user functions exists, the command lists the functions whose name does not appear in it. It is only a help: the linker reports the functions that are really missing. |
+| D-061 | 2026-12-24 | `python -m fsmforge` is equivalent to the `fsmforge` command. |
 
 ## Deferred
 
