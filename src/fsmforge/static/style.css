@@ -1,0 +1,133 @@
+:root {
+  color-scheme: light dark;
+  --page: #eef1f6; --panel: #fff; --ink: #171c2e; --soft: #566079; --line: #cbd2e0;
+  --field: #f7f9fd; --action: #1d3fa8; --action-ink: #fff;
+  --good: #0e6b50; --bad: #a92b1d; --warn: #855800;
+  --map: #f7f9fe; --stop: #fff;
+  --text: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Segoe UI", sans-serif;
+  --code: "Cascadia Mono", Consolas, "DejaVu Sans Mono", Menlo, monospace;
+}
+/* Lines of the map: one color for each state */
+.c0 { --c: #d7263d; } .c1 { --c: #1b6ca8; } .c2 { --c: #2a8c4a; } .c3 { --c: #b35c00; }
+.c4 { --c: #7b3fb5; } .c5 { --c: #00808a; } .c6 { --c: #b0307d; } .c7 { --c: #5b6b00; }
+.c8 { --c: #7d4a33; } .c9 { --c: #56657f; } .c10 { --c: #3f51c9; } .c11 { --c: #0b6b5e; }
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #10131c; --panel: #191e2b; --ink: #e6eaf5; --soft: #a1abc2; --line: #343c50;
+    --field: #121622; --action: #a9bcff; --action-ink: #101a3c;
+    --good: #7fd6b4; --bad: #ff9585; --warn: #f0c063; --map: #151a27; --stop: #232a3b;
+  }
+  .c0 { --c: #ff6b7a; } .c1 { --c: #5fb0ea; } .c2 { --c: #5fd08a; } .c3 { --c: #f5a04a; }
+  .c4 { --c: #b98cf0; } .c5 { --c: #3fc8d2; } .c6 { --c: #f07cc0; } .c7 { --c: #b8cc4a; }
+  .c8 { --c: #d99a78; } .c9 { --c: #9fb2d6; } .c10 { --c: #8c9bff; } .c11 { --c: #4fcdb8; }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.45 var(--text); }
+h1 { font-size: 21px; margin: 0; }
+h2 { font-size: 19px; font-weight: 600; margin: 0 0 12px; }
+p { margin: 0 0 12px; }
+button, input, select { font: inherit; color: inherit; }
+button {
+  border: 1px solid var(--line); border-radius: 6px; background: var(--panel);
+  padding: 7px 14px; cursor: pointer;
+}
+button:hover:not(:disabled) { border-color: var(--soft); }
+button:disabled { opacity: .35; cursor: default; }
+.main-action { background: var(--action); border-color: var(--action); color: var(--action-ink); }
+input:not([type=checkbox]), select {
+  height: 34px; min-width: 0; padding: 5px 10px; border: 1px solid var(--line);
+  border-radius: 6px; background: var(--field); font: 14px var(--code);
+}
+input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--action); }
+code { font: 14px/1.5 var(--code); overflow-wrap: anywhere; }
+:focus-visible { outline: 3px solid #3d8bff; outline-offset: 2px; }
+
+header {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px;
+  min-height: 60px; padding: 10px 24px; background: var(--panel);
+}
+header label { display: flex; align-items: center; gap: 9px; color: var(--soft); }
+#file { margin-left: auto; color: var(--soft); font: 14px var(--code); overflow-wrap: anywhere; }
+
+#work { display: grid; min-height: calc(100vh - 60px); }
+#map-area { position: relative; min-width: 0; background: var(--map); }
+#map { overflow-x: auto; padding-bottom: 56px; }
+#map svg { display: block; margin: auto; width: 100%; }
+#add-state { position: absolute; right: 24px; bottom: 18px; }
+main { min-width: 0; padding: 26px 24px 40px; }
+main > section { margin-bottom: 32px; }
+
+.line { fill: none; stroke: var(--c); stroke-width: 6; }
+.arrow { fill: var(--c); }
+.way { transition: opacity .18s; }
+.way.dim { opacity: .4; }
+.way.far { opacity: .2; }
+.label { pointer-events: none; }
+.label rect { fill: var(--map); }
+.label text { fill: var(--ink); font: 13px var(--code); text-anchor: middle; white-space: pre; }
+.label.selected text { font-weight: 700; }
+.stop { cursor: pointer; }
+.stop:focus { outline: none; }
+.stop rect { fill: var(--stop); stroke: var(--c); stroke-width: 5; }
+.stop text { fill: var(--ink); font: 600 16px var(--code); text-anchor: middle; }
+.stop .role { font: 13px var(--text); }
+.stop.selected rect { fill: var(--ink); }
+.stop.selected text { fill: var(--panel); }
+.stop:focus-visible rect { stroke: #3d8bff; stroke-width: 7; }
+
+.state-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-bottom: 14px; }
+.state-row label { display: flex; align-items: center; gap: 8px; }
+.state-row button { margin-left: auto; }
+#state-name { width: 230px; height: 42px; font-size: 18px; font-weight: 600; }
+.functions { margin: 0 0 26px; color: var(--soft); }
+.functions div { margin-bottom: 3px; }
+.transition {
+  display: grid; grid-template-columns: 22px auto minmax(0, 1fr) 34px 34px 34px; gap: 8px;
+  align-items: center; padding: 10px 0; border-top: 1px solid var(--line);
+}
+.transition > :not(.when, .condition) { grid-row: 1; }
+.transition .when { grid-area: 2 / 2; }
+.transition .condition { grid-area: 2 / 3 / 3 / -1; }
+.transition span { color: var(--soft); }
+.transition .priority { color: var(--ink); font: 600 15px var(--code); }
+.transition button { width: 34px; height: 34px; padding: 0; }
+#add-transition { margin-top: 10px; }
+.empty { color: var(--soft); }
+
+#checks p { position: relative; margin-bottom: 8px; padding-left: 20px; overflow-wrap: anywhere; }
+#checks p::before {
+  content: ""; position: absolute; left: 0; top: 7px; width: 10px; height: 10px;
+  border-radius: 50%; background: currentColor;
+}
+.good { color: var(--good); } .error { color: var(--bad); } .warning { color: var(--warn); }
+#command {
+  display: block; margin-bottom: 10px; padding: 10px 12px; border: 1px solid var(--line);
+  border-radius: 6px; background: var(--field);
+}
+#command-hint { color: var(--soft); }
+#notice {
+  display: flex; align-items: start; gap: 14px; margin-bottom: 22px; padding: 12px 14px;
+  border: 1px solid var(--warn); border-radius: 6px; background: var(--panel);
+}
+#notice > div { flex: 1; min-width: 0; }
+
+dialog {
+  width: min(460px, calc(100vw - 32px)); padding: 24px; border: 1px solid var(--line);
+  border-radius: 10px; background: var(--panel); color: var(--ink);
+}
+dialog::backdrop { background: #0a0f1fb3; }
+dialog ul { max-height: 40vh; overflow: auto; padding-left: 20px; font: 14px/1.7 var(--code); }
+dialog label { display: grid; gap: 6px; margin-bottom: 18px; }
+#remove-dialog form, #overwrite-dialog form, .buttons {
+  display: flex; justify-content: end; gap: 10px;
+}
+
+@media (min-width: 1000px) {
+  #work { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  #map-area { display: grid; align-items: center; }
+}
+@media (max-width: 600px) {
+  header, main { padding-left: 16px; padding-right: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

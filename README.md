@@ -68,6 +68,18 @@ As an alternative, describe a single machine in a JSON file, `motor.json`:
 
 Only `when` can be omitted. `initial` is `null` until the initial state is chosen.
 
+The JSON file can also be edited in the browser, on a map of the machine:
+
+```powershell
+fsmforge gui motor.json
+```
+
+- If the file does not exist, it is created when you save.
+- A machine with errors can be saved and completed later: the page shows the same errors as
+  `fsmforge generate`, which writes the C code.
+- The page works only on your computer and as long as the command is running: stop it with
+  Ctrl+C.
+
 Generate the C code from either file:
 
 ```powershell
@@ -104,6 +116,9 @@ Install the package and run the tests:
 ```powershell
 .venv\Scripts\python scripts\run_tests.py
 ```
+
+The tests of the graphical interface use Microsoft Edge and are skipped if it is not
+installed.
 
 ## Documentation
 

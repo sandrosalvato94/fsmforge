@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="fsmforge-token" content="{{ token }}">
+<title>fsmforge</title>
+<link rel="icon" href="{{ url_for('static', filename='icon.svg') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script src="{{ url_for('static', filename='map.js') }}" defer></script>
+<script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+<header>
+  <h1>fsmforge</h1>
+  <label>Machine <input id="machine-name" size="18" spellcheck="false" autocomplete="off"></label>
+  <span id="file"></span>
+  <button id="save" class="main-action">Save</button>
+</header>
+<div id="work">
+  <section id="map-area" aria-label="Map of the machine">
+    <div id="map"></div>
+    <button id="add-state">Add state</button>
+  </section>
+  <main>
+    <div id="notice" role="status" hidden></div>
+    <section id="editor" aria-label="Selected state"></section>
+    <section>
+      <h2>Checks</h2>
+      <div id="checks" aria-live="polite"></div>
+    </section>
+    <section>
+      <h2>Generate the C code</h2>
+      <p id="command-hint">Save the machine to get the command.</p>
+      <div id="command-box" hidden>
+        <code id="command"></code>
+        <button id="copy">Copy command</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="remove-dialog" aria-labelledby="remove-title">
+  <h2 id="remove-title"></h2>
+  <p>These transitions are removed with it:</p>
+  <ul id="remove-list"></ul>
+  <form method="dialog">
+    <button value="cancel">Cancel</button>
+    <button value="ok" class="main-action">Remove state</button>
+  </form>
+</dialog>
+
+<dialog id="name-dialog" aria-labelledby="name-title">
+  <form method="dialog">
+    <h2 id="name-title">Save as</h2>
+    <p>The file is created in the directory where you started fsmforge.</p>
+    <label>File name <input id="file-name" spellcheck="false" autocomplete="off" required></label>
+    <div class="buttons">
+      <button value="cancel" formnovalidate>Cancel</button>
+      <button value="ok" id="name-ok" class="main-action">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="overwrite-dialog" aria-labelledby="overwrite-title">
+  <h2 id="overwrite-title"></h2>
+  <p>It exists with a content that this page has not read, for example because another
+  program changed it. If you overwrite it, that content is lost.</p>
+  <form method="dialog">
+    <button value="cancel">Cancel</button>
+    <button value="ok" class="main-action">Overwrite file</button>
+  </form>
+</dialog>
+</body>
+</html>
