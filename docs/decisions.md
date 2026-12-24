@@ -115,6 +115,11 @@ The working rules that follow from these decisions are stated in
 | D-048 | 2026-12-24 | The transition table is a matrix with the same number of transitions for every state. Unused entries hold `always_false` and lead to the state itself; unconditional transitions use `always_true`. |
 | D-049 | 2026-12-24 | The number of transitions per state is computed by the generator as the maximum over all the states and is a `#define` in the generated code. |
 | D-050 | 2026-12-24 | The generated code is C99. |
+| D-052 | 2026-12-24 | For a machine `Motor` the generated files are `motor_fsm.h` and `motor_fsm.c`, the public functions `motor_fsm_run()` (one cycle) and `motor_fsm_get_state()`. Enum constants and macros have the prefix `MOTOR_FSM_`. The user functions have only the name of the machine as prefix (`motor_is_overcurrent()`, `motor_running_routine()`). |
+| D-053 | 2026-12-24 | The file with the user functions is `motor_fsm_user.c`. It is created with the conditions, which return `false`, followed by the functions of the states. |
+| D-054 | 2026-12-24 | Each state has one descriptor with, in this order, the state itself, `startup`, `routine` and its transition table; a transition holds the target first, then the condition. The current state is a pointer to its descriptor. |
+| D-055 | 2026-12-24 | A `startup` or `routine` that a state does not have is replaced by an empty function, `do_nothing`: the generated code has no null pointers to check. |
+| D-056 | 2026-12-24 | The generated C is tested in three ways: the text of a complete example is compared with expected files; GCC or Clang must accept it without warnings; test machines are compiled and executed to check the sequence of the calls. Executables are created only in CI or with `FSMFORGE_RUN_C=1`, because antivirus programs often stop new unsigned executables. |
 
 ## Command line
 
@@ -131,4 +136,4 @@ The working rules that follow from these decisions are stated in
 
 ## Open
 
-- Names of the generated files and of the public C functions
+None at the moment.
