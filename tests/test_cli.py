@@ -1,3 +1,4 @@
+import json
 import re
 import runpy
 import sys
@@ -7,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from fsmforge.cli import main
+from fsmforge.jsonfile import format_machine, parse_machine
 
 ROOT = Path(__file__).parent.parent
 DATA = Path(__file__).parent / "data"
@@ -144,6 +146,85 @@ def test_all_the_machines_of_the_file_except_the_imported_ones(run):
 )
 def test_errors(run, text, expected):
     status, output, errors = run(text)
+    assert status == 1
+    assert output == []
+    assert len(errors) == len(expected)
+    for error, message in zip(errors, expected, strict=True):
+        assert error.startswith(f"error: {message}")
+    assert files() == []
+
+
+@pytest.fixture
+def run_json(tmp_path, capsys, monkeypatch):
+    """Run the command on the content of a JSON file, in an empty directory."""
+    monkeypatch.chdir(tmp_path)
+
+    def run_(content, name="motor.json"):
+        Path(name).write_bytes(content)
+        status = main(["generate", name, "--output", "out"])
+        captured = capsys.readouterr()
+        return status, captured.out.splitlines(), captured.err.splitlines()
+
+    return run_
+
+
+def json_example():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    return re.search(r"```json\n(.*?)```", readme, re.DOTALL)[1]
+
+
+@pytest.mark.parametrize("name", ["motor.json", "MOTOR.JSON"])
+@pytest.mark.parametrize("start", [b"", b"\xef\xbb\xbf"], ids=["plain", "byte order mark"])
+def test_json_example_of_the_readme(run_json, name, start):
+    status, _, errors = run_json(start + json_example().encode(), name)
+    assert (status, errors) == (0, [])
+    assert files("out") == ["motor_fsm.c", "motor_fsm.h", "motor_fsm_user.c"]
+    for file_name in files("out"):
+        assert (Path("out") / file_name).read_bytes() == (DATA / file_name).read_bytes()
+
+
+def test_json_example_is_written_as_the_program_does():
+    assert format_machine(parse_machine(json_example())) == json_example()
+
+
+@pytest.mark.parametrize(
+    ("content", "expected"),
+    [
+        (b"", ["motor.json, line 1: Expecting value"]),
+        (b'{\n  "format": 1,\n}', ["motor.json, line "]),
+        (b'{"name": "velocit\xe0"}', ["motor.json: not a UTF-8 file"]),
+        # Errors in the structure: all of them, each with the name of the file
+        (
+            b'{"format": 1, "name": "motor", "states": [{}]}',
+            ["motor.json: machine: missing field 'initial'"]
+            + ["motor.json: states[0]: missing field "] * 4,
+        ),
+        # Errors in the machine: the same checks of the Python descriptions
+        (
+            json.dumps(
+                {
+                    "format": 1,
+                    "name": "motor",
+                    "initial": None,
+                    "states": [
+                        {
+                            "name": "idle",
+                            "startup": False,
+                            "routine": False,
+                            "transitions": [{"target": "running"}],
+                        }
+                    ],
+                }
+            ).encode(),
+            [
+                "motor: no initial state",
+                "motor: state 'idle': a transition leads to 'running', which does not exist",
+            ],
+        ),
+    ],
+)
+def test_json_errors(run_json, content, expected):
+    status, output, errors = run_json(content)
     assert status == 1
     assert output == []
     assert len(errors) == len(expected)

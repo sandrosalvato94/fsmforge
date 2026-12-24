@@ -96,6 +96,9 @@ The working rules that follow from these decisions are stated in
 | D-039 | 2026-12-24 | The user names the conditions, which can be shared by several transitions. The names of the `startup` and `routine` functions derive from the state. All the functions have the name of the machine as prefix. |
 | D-040 | 2026-12-24 | A transition without `when` is always taken. A state can have a transition to itself, which runs its `startup` again. |
 | D-041 | 2026-12-24 | Errors in the description stop the generation. The checks on the model report all the errors together; a state defined twice or a transition to a state outside the machine stops before them. An unreachable state is only a warning, because it is normal while the machine is incomplete. |
+| D-063 | 2026-12-24 | A machine can also be described in a JSON file, the format that the graphical interface will save; Python remains the format for those who write by hand. `fsmforge generate` reads files with the `.json` extension as JSON and all the others as Python. |
+| D-064 | 2026-12-24 | A JSON file holds one machine, with the fields `format` (version of the format, `1`), `name`, `initial` and `states`. The order of the transitions is their priority; a transition without `when` is always taken. |
+| D-065 | 2026-12-24 | In a JSON file an unknown, missing or repeated field and a value of the wrong type are errors. Only `when` can be omitted; `initial` is `null` in a machine that has no initial state yet. |
 
 ## Behavior of the machine
 
