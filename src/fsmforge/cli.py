@@ -1,4 +1,4 @@
-"""Command line: reads the description of the machines and writes the C files."""
+"""Command line: writes the C files of the machines and starts the graphical interface."""
 
 import argparse
 import json
@@ -12,6 +12,7 @@ from fsmforge.cgen import generate_header, generate_source, generate_user_source
 from fsmforge.checks import find_errors, find_warnings
 from fsmforge.description import DescriptionError, StateMachine, build_model
 from fsmforge.jsonfile import parse_machine
+from fsmforge.model import MachineModel
 
 # Name given to the description while it runs: it tells the machines defined there from
 # the imported ones
@@ -69,6 +70,22 @@ def _parse_arguments(arguments):
         help="directory of the files with your functions, created only if they do not exist "
         "(default: the same as --output)",
     )
+
+    gui = commands.add_parser(
+        "gui",
+        help="edit a state machine in the browser",
+        description="Edit the JSON file of a state machine in the browser.",
+    )
+    gui.set_defaults(run=_gui)
+    gui.add_argument(
+        "file",
+        type=Path,
+        nargs="?",
+        help="JSON file of the machine; if it does not exist, it is created when you save",
+    )
+    gui.add_argument(
+        "--no-browser", action="store_true", help="print the address without opening the browser"
+    )
     return parser.parse_args(arguments)
 
 
@@ -79,6 +96,31 @@ def _generate(options):
             print(f"warning: {model.name}: {message}", file=sys.stderr, flush=True)
     for model in models:
         _write_machine(model, options.output, options.user_output or options.output)
+
+
+def _gui(options):
+    # Imported here because only this command needs Flask, which is slow to load
+    from fsmforge.gui import Document, serve
+
+    path = options.file
+    if path is None:
+        document = Document(MachineModel("machine", ()))
+    elif path.suffix.lower() != ".json":
+        raise CommandError(f"{path}: only JSON files (.json) can be edited")
+    elif path.exists():
+        content = path.read_bytes()
+        machine = _read_json(path)
+        names = [state.name for state in machine.states]
+        repeated = [name for name in dict.fromkeys(names) if names.count(name) > 1]
+        if repeated:
+            # The page finds the states by name
+            raise CommandError(
+                *(f"{path}: state '{name}': defined more than once" for name in repeated)
+            )
+        document = Document(machine, path, content)
+    else:
+        document = Document(MachineModel(path.stem, ()), path)
+    serve(document, open_browser=not options.no_browser)
 
 
 def _load_models(path):
