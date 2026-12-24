@@ -141,6 +141,14 @@ def generate_user_source(machine):
     return "\n".join(blocks)
 
 
+def user_functions(machine):
+    """Return the return type and the C name of the functions to be written by the user."""
+    return [
+        *(("bool", name) for name in _conditions(machine)),
+        *(("void", name) for name in _state_functions(machine)),
+    ]
+
+
 def _prefix(machine):
     return f"{machine.name}_fsm"
 
