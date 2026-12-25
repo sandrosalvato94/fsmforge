@@ -183,6 +183,22 @@ def test_wrong_name_of_the_file(open_page):
     assert list(Path().iterdir()) == []
 
 
+def test_enter_in_the_name_of_the_file_saves(open_page):
+    page = open_page(new=True)
+    page.click("#save")
+    page.fill("#file-name", "motor.json")
+    page.press("#file-name", "Enter")
+    expect(page.locator("#file")).to_have_text("motor.json")
+    assert parse_machine(Path("motor.json").read_text(encoding="utf-8")) == MOTOR
+
+    # An empty name is still refused: the dialog stays open
+    page = open_page(new=True)
+    page.click("#save")
+    page.fill("#file-name", "")
+    page.press("#file-name", "Enter")
+    expect(page.locator("#name-dialog")).to_be_visible()
+
+
 def test_rename_a_state(open_page):
     page = open_page()
     page.fill("#state-name", "waiting")

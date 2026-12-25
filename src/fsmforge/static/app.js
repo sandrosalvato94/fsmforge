@@ -376,6 +376,12 @@ function renameMachine() {
 $("machine-name").addEventListener("change", renameMachine);
 $("add-state").addEventListener("click", addState);
 $("save").addEventListener("click", save);
+$("file-name").addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" || event.isComposing) return;
+  // Enter would press the first button of the form, which is Cancel
+  event.preventDefault();
+  $("name-ok").click();
+});
 $("map").addEventListener("click", (event) => {
   const stop = event.target.closest(".stop");
   if (!stop) return;
