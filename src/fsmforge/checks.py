@@ -14,6 +14,9 @@ RESERVED_CONDITIONS = ("always_true", "always_false")
 # and <machine>_fsm_get_state()
 PUBLIC_FUNCTIONS = ("fsm_run", "fsm_get_state")
 
+# With the prefix of the machine, it would be the type <machine>_fsm_state_t
+STATE_TYPE = "fsm_state_t"
+
 
 def find_errors(machine):
     """Return the problems that prevent the generation, as a list of messages."""
@@ -100,6 +103,8 @@ def _transition_errors(state, names, functions):
             )
         elif condition in PUBLIC_FUNCTIONS:
             yield f"condition '{condition}': same C name as a function of the generator"
+        elif condition == STATE_TYPE:
+            yield f"condition '{condition}': same C name as the type of the states"
         elif not C_NAME.fullmatch(condition):
             yield f"condition '{condition}': not a valid C name"
         elif condition in functions:

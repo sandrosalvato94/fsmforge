@@ -91,6 +91,10 @@ def test_condition_shared_by_two_states():
             "state 'idle': condition 'fsm_run': same C name as a function of the generator",
         ),
         (
+            idle_with(TransitionModel("running", "fsm_state_t")),
+            "state 'idle': condition 'fsm_state_t': same C name as the type of the states",
+        ),
+        (
             idle_with(TransitionModel("running", "running_routine")),
             "state 'idle': condition 'running_routine': same C name as the function of a state",
         ),
